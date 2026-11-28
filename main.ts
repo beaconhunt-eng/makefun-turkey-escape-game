@@ -1,4 +1,4 @@
-// Gobble Dash — a turkey escape game, entered in make.fun's
+// Run, Gobble, Run! — a turkey escape game, entered in make.fun's
 // "Make the best turkey escape game" bounty (turkey-run-game-01).
 // The game lives in this directory's game/ folder: plain static files a
 // desktop browser loads offline (game/index.html and its ES modules, no

@@ -2,7 +2,7 @@
 [![rank](https://make.fun/badge/turkey-run-game-01/beaconhunt-eng/makefun-turkey-escape-game/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 [![reward](https://make.fun/badge/turkey-run-game-01/beaconhunt-eng/makefun-turkey-escape-game/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
-# Gobble Dash — The Great Turkey Escape
+# Run, Gobble, Run! — The Great Turkey Escape
 
 A turkey escape game for make.fun's "Make the best turkey escape game"
 bounty — https://make.fun/bounty/turkey-run-game-01. Thanksgiving is coming, and one turkey has decided it will not
@@ -25,7 +25,7 @@ node serve.ts
 - **P** — pause, **M** — mute
 - Mouse: click START and RUN AGAIN on the menu screens
 
-Grab corn (+50), pumpkin pie (+120) and feathers (+25) for points.
+Grab corn (+50), golden corn (+250, rare and glowing), pumpkin pie (+120) and feathers (+25) for points.
 Distance itself scores too: every metre is 2 points.
 
 ## The chase
@@ -38,9 +38,11 @@ spots you. Every stumble — a fence clipped, an oven touched, a knife
 tripped over — lets him close in. Three lives: lose them all and you
 are caught. Reach 1500 m and you escape.
 
-The route gets harder as it goes: the farmyard is fences and hay, the
-barn field adds barrels and sliding carving knives, and the kitchen is
-glowing ovens, boiling pots and knives everywhere.
+The route gets harder as it goes: the farmyard is fences, double
+fences to clear in two jumps (or one dash) and hay, the barn field
+adds barrels and sliding carving knives, and the kitchen is glowing
+ovens, boiling pots, knives everywhere — and some knives plunge
+blade-down from above, aimed at where you are running.
 
 ## Sound
 
