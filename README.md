@@ -1,7 +1,11 @@
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/beaconhunt-eng/makefun-turkey-escape-game/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/beaconhunt-eng/makefun-turkey-escape-game/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+
 # Gobble Dash — The Great Turkey Escape
 
 A turkey escape game for make.fun's "Make the best turkey escape game"
-bounty. Thanksgiving is coming, and one turkey has decided it will not
+bounty — https://make.fun/bounty/turkey-run-game-01. Thanksgiving is coming, and one turkey has decided it will not
 be dinner. Outrun the farmer through the farmyard, the barn field and
 the farmhouse kitchen — 1500 metres to freedom.
 
