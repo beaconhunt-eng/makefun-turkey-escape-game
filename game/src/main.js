@@ -1,4 +1,4 @@
-// Gobble Dash — the game itself: states, the run, the chase, the win.
+// Run, Gobble, Run! — the game itself: states, the run, the chase, the win.
 // Title → run → caught or escaped, with restart. The turkey runs right
 // on its own; the player steers speed, jumps, dashes and hides. The
 // farmer closes in on every stumble, and the kitchen is the last,
@@ -8,7 +8,7 @@ import {
   BASE_RUN_SPEED, FAST_RUN_SPEED, SLOW_RUN_SPEED,
   DASH_SPEED, DASH_TIME, DASH_COOLDOWN,
   ESCAPE_DISTANCE_M, METERS_PER_PIXEL, START_LIVES,
-  START_GAP, HIDE_SPOT_RADIUS, stageAt,
+  START_GAP, HIDE_SPOT_RADIUS, GAME_TITLE, GAME_SUBTITLE, stageAt,
 } from './config.js';
 import { makeRng } from './random.js';
 import { Input, buttonHit } from './input.js';
@@ -17,7 +17,8 @@ import { World, pickupScore } from './world.js';
 import { Farmer } from './farmer.js';
 import {
   drawBackground, drawTurkey, drawFarmer, drawObstacle,
-  drawPickup, drawHud, drawCenterPanel,
+  drawPickup, drawHud, drawCenterPanel, drawPanel,
+  drawConfetti, drawTitleScene,
 } from './render.js';
 import { applyShot } from './shots.js';
 
@@ -50,8 +51,8 @@ export class Game {
     this.time = 0;
     this.shotMode = false;
     this.best = readBest();
-    this.startButton = { x: VIEW_W / 2 - 170, y: 560, w: 340, h: 64 };
-    this.restartButton = { x: VIEW_W / 2 - 170, y: 560, w: 340, h: 64 };
+    this.startButton = { x: VIEW_W / 2 - 170, y: 706, w: 340, h: 56 };
+    this.restartButton = { x: VIEW_W / 2 - 170, y: 440, w: 340, h: 56 };
     this.resetRun(1);
   }
 
@@ -215,9 +216,21 @@ export class Game {
       if (t.invincible > 0) t.invincible -= dt;
     }
 
-    // Sliding knives creep toward the turkey.
+    // Sliding knives creep toward the turkey; aimed ones plunge
+    // blade-down from above and stick in the floor.
     for (const o of this.world.obstacles) {
-      if (o.kind === 'knife') o.x += o.vx * dt;
+      if (o.kind === 'knife' && o.falling) {
+        o.vy += 2600 * dt;
+        o.y += o.vy * dt;
+        if (o.y >= GROUND_Y - o.h) {
+          o.y = GROUND_Y - o.h;
+          o.falling = false;
+          o.vy = 0;
+          o.vx = 0;
+        }
+      } else if (o.kind === 'knife') {
+        o.x += o.vx * dt;
+      }
     }
 
     // --- farmer ------------------------------------------------------
@@ -225,10 +238,16 @@ export class Game {
     t.gap = this.farmer.gapTo(t);
 
     // --- obstacle hits ----------------------------------------------
+    // A double fence and a plunging knife collide as the boxes
+    // World.obstacleBoxes gives them, never as one wide rectangle.
     if (t.invincible <= 0 && !t.hidden) {
       for (const o of this.world.obstacles) {
         if (o.hit || o.kind === 'puddle' || o.kind === 'haystack') continue;
-        if (World.overlaps(t, o)) {
+        let hit = false;
+        for (const box of World.obstacleBoxes(o)) {
+          if (World.overlaps(t, box)) { hit = true; break; }
+        }
+        if (hit) {
           o.hit = true;
           this.loseLife(o.kind === 'oven' ? 'oven' : 'hit');
           if (this.state !== 'playing') break;
@@ -250,8 +269,10 @@ export class Game {
 
     // --- caught or escaped -------------------------------------------
     // A fresh knockback buys a moment: the farmer cannot grab the turkey
-    // again while it is still flashing invincible.
-    if (this.state === 'playing' && t.invincible <= 0 && this.farmer.hasCaught(t)) {
+    // again while it is still flashing invincible. And a hidden turkey
+    // cannot be caught at all: the farmer walking up to the haystack
+    // to search it is the hide working, not a capture.
+    if (this.state === 'playing' && !t.hidden && t.invincible <= 0 && this.farmer.hasCaught(t)) {
       this.loseLife('caught');
     }
     if (this.state === 'playing' && distanceM >= ESCAPE_DISTANCE_M) {
@@ -280,18 +301,39 @@ export class Game {
         drawObstacle(ctx, { ...o, x: o.x - this.cameraX }, this.time);
       }
     }
-    drawFarmer(ctx, this.farmer.x - this.cameraX, GROUND_Y - 108, this.farmer.stepPhase, this.farmer.angry);
-    drawTurkey(ctx, t.x - this.cameraX, t.y, t.runPhase, {
-      hidden: t.hidden,
-      dashing: t.dashTime > 0,
-      invincible: t.invincible > 0,
-      blink: this.time,
-    });
+    // The title screen draws its own posed chase (drawTitleScene);
+    // the end screens keep the world turkey and farmer where they are.
+    if (this.state !== 'title') {
+      drawFarmer(ctx, this.farmer.x - this.cameraX, GROUND_Y - 100, this.farmer.stepPhase, this.farmer.angry,
+        { scale: 1.3, tired: this.farmer.tired });
+      const endMood = this.state === 'escaped' ? 'celebrate' : this.state === 'caught' ? 'sad' : 'run';
+      drawTurkey(ctx, t.x - this.cameraX, t.y, t.runPhase, {
+        hidden: t.hidden,
+        dashing: t.dashTime > 0,
+        invincible: t.invincible > 0,
+        blink: this.time,
+        scale: 1.35,
+        mood: endMood,
+      });
+    }
     if (t.hidden && this.hideSpot) {
+      // The hide reads: tail feathers and a foot poke out of the hay.
+      const hx = this.hideSpot.x - this.cameraX + 55;
+      const hy = this.hideSpot.y + 16;
+      ctx.fillStyle = '#a0522d';
+      for (let i = -1; i <= 1; i++) {
+        ctx.save();
+        ctx.translate(hx + i * 14, hy);
+        ctx.rotate(i * 0.3 - 0.2);
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 7, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.fillStyle = 'rgba(255, 233, 176, 0.9)';
       ctx.font = 'bold 18px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('…hidden…', this.hideSpot.x - this.cameraX + 55, this.hideSpot.y - 12);
+      ctx.fillText('…hidden…', hx, this.hideSpot.y - 12);
     }
 
     if (this.state === 'playing' || this.state === 'paused') {
@@ -317,25 +359,50 @@ export class Game {
   }
 
   renderTitle() {
-    drawCenterPanel(this.ctx, [
-      { text: '🦃  GOBBLE DASH  🦃', font: 'bold 64px sans-serif', color: '#ffd76a', gap: 66 },
-      { text: 'The Great Turkey Escape', font: 'bold 30px sans-serif', color: '#ffe9b0', gap: 52 },
-      { text: 'Thanksgiving is coming. The farmer is coming faster.', font: '22px sans-serif', gap: 40 },
-      { text: 'Outrun him through the farmyard, the barn field and the', font: '22px sans-serif', gap: 30 },
-      { text: 'kitchen — dodge ovens and carving knives, hide in the hay,', font: '22px sans-serif', gap: 30 },
-      { text: 'grab the corn, and get 1500 m away to freedom!', font: '22px sans-serif', gap: 48 },
-      { text: 'ARROWS / WASD move · SPACE jump · SHIFT dash · DOWN hide', font: 'bold 20px sans-serif', color: '#ffd76a', gap: 44 },
-      { text: this.best > 0 ? `Best score: ${this.best}` : 'Click START or press SPACE', font: '20px sans-serif', gap: 40 },
-    ], '#ffd76a');
+    const ctx = this.ctx;
+    // The title lives on the sky, big and outlined, and the farmyard
+    // scene fills the frame below it — no giant dark box anymore.
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 88px sans-serif';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = 'rgba(43, 24, 8, 0.9)';
+    ctx.strokeText(GAME_TITLE, VIEW_W / 2, 128);
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillText(GAME_TITLE, VIEW_W / 2, 128);
+    ctx.font = 'bold 34px sans-serif';
+    ctx.lineWidth = 6;
+    ctx.strokeText(GAME_SUBTITLE, VIEW_W / 2, 182);
+    ctx.fillStyle = '#fff3d6';
+    ctx.fillText(GAME_SUBTITLE, VIEW_W / 2, 182);
+    ctx.font = 'bold 23px sans-serif';
+    ctx.fillStyle = '#4a2c10';
+    ctx.fillText('Thanksgiving is coming. The farmer is coming faster.', VIEW_W / 2, 224);
+    drawTitleScene(ctx, this.time);
+    if (this.best > 0) {
+      ctx.fillStyle = 'rgba(43, 24, 8, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(VIEW_W - 230, 16, 214, 44, 12);
+      ctx.fill();
+      ctx.fillStyle = '#ffe9b0';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`BEST ${this.best}`, VIEW_W - 34, 46);
+    }
+    // A slim strip at the bottom: the controls, then START.
+    drawPanel(ctx, VIEW_W / 2 - 430, 660, 860, 126, '#ffd76a');
+    ctx.fillStyle = '#ffd76a';
+    ctx.font = 'bold 19px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ARROWS / WASD move · SPACE jump · SHIFT dash · DOWN hide in hay · golden corn +250', VIEW_W / 2, 692);
     const b = this.startButton;
-    this.ctx.fillStyle = '#e2701d';
-    this.ctx.beginPath();
-    this.ctx.roundRect(b.x, b.y, b.w, b.h, 14);
-    this.ctx.fill();
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = 'bold 30px sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.fillText('▶  START THE ESCAPE', VIEW_W / 2, b.y + 42);
+    ctx.fillStyle = '#e2701d';
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 14);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('START THE ESCAPE', VIEW_W / 2, b.y + 38);
   }
 
   renderPaused() {
@@ -347,25 +414,38 @@ export class Game {
   }
 
   renderEnd(escaped) {
-    const title = escaped ? '🎉  ESCAPED!  🎉' : '😱  CAUGHT!  😱';
+    const ctx = this.ctx;
+    const accent = escaped ? '#7ed957' : '#ff6b5e';
+    // The celebration (or the catch) stays visible around a small panel:
+    // confetti from code, the turkey celebrating, the farmer beaten.
+    if (escaped) drawConfetti(ctx, this.time);
+    const title = escaped ? 'ESCAPED!' : 'CAUGHT!';
     const line = escaped
       ? 'You made it 1500 m — no Thanksgiving dinner today!'
       : 'The farmer got you… but every turkey deserves a rematch.';
-    drawCenterPanel(this.ctx, [
-      { text: title, font: 'bold 58px sans-serif', color: escaped ? '#7ed957' : '#ff6b5e', gap: 66 },
-      { text: line, font: '24px sans-serif', gap: 52 },
-      { text: `Score: ${this.score}    Distance: ${Math.floor(this.distanceM)} m    Best: ${this.best}`, font: 'bold 26px sans-serif', color: '#ffd76a', gap: 56 },
-      { text: 'Click RESTART or press SPACE to run again', font: '22px sans-serif', gap: 40 },
-    ], escaped ? '#7ed957' : '#ff6b5e');
+    drawPanel(ctx, VIEW_W / 2 - 380, 180, 760, 320, accent);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accent;
+    ctx.font = 'bold 62px sans-serif';
+    ctx.fillText(title, VIEW_W / 2, 258);
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = '24px sans-serif';
+    ctx.fillText(line, VIEW_W / 2, 312);
+    ctx.fillStyle = '#ffd76a';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(`Score: ${this.score}    Distance: ${Math.floor(this.distanceM)} m    Best: ${this.best}`, VIEW_W / 2, 366);
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('Click RUN AGAIN or press SPACE to run again', VIEW_W / 2, 414);
     const b = this.restartButton;
-    this.ctx.fillStyle = escaped ? '#58a447' : '#e2701d';
-    this.ctx.beginPath();
-    this.ctx.roundRect(b.x, b.y, b.w, b.h, 14);
-    this.ctx.fill();
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.font = 'bold 30px sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.fillText('↻  RUN AGAIN', VIEW_W / 2, b.y + 42);
+    ctx.fillStyle = escaped ? '#58a447' : '#e2701d';
+    ctx.beginPath();
+    ctx.roundRect(b.x, b.y, b.w, b.h, 14);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('RUN AGAIN', VIEW_W / 2, b.y + 38);
   }
 
   handleMenus() {

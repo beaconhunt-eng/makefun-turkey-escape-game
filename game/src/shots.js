@@ -1,4 +1,4 @@
-// Gobble Dash — deterministic screenshot poses for ?shot=.
+// Run, Gobble, Run! — deterministic screenshot poses for ?shot=.
 // Each pose builds the same scene from the same seed, so the four
 // screenshots can be retaken byte-identical any time. The posed game is
 // frozen: the main loop never advances it, it is rendered once, and
@@ -29,7 +29,7 @@ export function applyShot(game, name, seed) {
     game.turkey.x = 300;
     game.turkey.y = GROUND_Y - game.turkey.h;
     game.farmer.x = 90;
-    game.farmer.y = GROUND_Y - 108;
+    game.farmer.y = GROUND_Y - 100;
     game.farmer.state = 'chase';
     game.cameraX = 0;
     game.distanceM = 0;
@@ -43,14 +43,19 @@ export function applyShot(game, name, seed) {
     game.lives = 3;
     // The farmer is right on the turkey's tail, corn just ahead.
     game.farmer.x = game.turkey.x - 150;
-    game.farmer.y = GROUND_Y - 108;
+    game.farmer.y = GROUND_Y - 100;
     game.farmer.state = 'corner';
     game.farmer.angry = true;
     game.farmer.stepPhase = 0.8;
     game.world.pickups.push(
-      { kind: 'corn', x: game.turkey.x + 190, y: GROUND_Y - 52, taken: false },
+      { kind: 'goldencorn', x: game.turkey.x + 150, y: GROUND_Y - 58, taken: false },
       { kind: 'corn', x: game.turkey.x + 260, y: GROUND_Y - 52, taken: false },
       { kind: 'pie', x: game.turkey.x + 330, y: GROUND_Y - 52, taken: false },
+    );
+    // A double fence to clear and a haystack to hide in, just ahead.
+    game.world.obstacles.push(
+      { kind: 'doubleFence', x: game.turkey.x + 470, y: GROUND_Y - 74, w: 140, h: 74, vx: 0, vy: 0, falling: false, hit: false, wobble: 0.2 },
+      { kind: 'haystack', x: game.turkey.x + 700, y: GROUND_Y - 108, w: 110, h: 108, vx: 0, vy: 0, falling: false, hit: false, wobble: 0.5 },
     );
     game.showAlert('SPOTTED! RUN!', 99);
     game.showHint('SPACE jump · SHIFT dash · DOWN hide in hay', 99);
@@ -63,16 +68,18 @@ export function applyShot(game, name, seed) {
     game.score = 1980;
     game.lives = 2;
     // The kitchen at its hottest: a glowing oven to jump, a knife
-    // sliding in, the farmer closing fast behind.
+    // sliding in, one more plunging blade-down from above, and the
+    // farmer closing fast behind.
     game.world.obstacles.push(
-      { kind: 'oven', x: game.turkey.x + 300, y: GROUND_Y - 96, w: 150, h: 96, vx: 0, hit: false, wobble: 0.4 },
-      { kind: 'knife', x: game.turkey.x + 520, y: GROUND_Y - 26, w: 84, h: 26, vx: -90, hit: false, wobble: 1.1 },
+      { kind: 'oven', x: game.turkey.x + 300, y: GROUND_Y - 100, w: 130, h: 100, vx: 0, vy: 0, falling: false, hit: false, wobble: 0.4 },
+      { kind: 'knife', x: game.turkey.x + 520, y: GROUND_Y - 40, w: 170, h: 40, vx: -90, vy: 0, falling: false, hit: false, wobble: 1.1 },
+      { kind: 'knife', x: game.turkey.x + 430, y: GROUND_Y - 340, w: 170, h: 40, vx: 0, vy: 0, falling: true, hit: false, wobble: 0.7 },
     );
     game.world.pickups.push(
-      { kind: 'corn', x: game.turkey.x + 210, y: GROUND_Y - 52, taken: false },
+      { kind: 'goldencorn', x: game.turkey.x + 210, y: GROUND_Y - 58, taken: false },
     );
     game.farmer.x = game.turkey.x - 170;
-    game.farmer.y = GROUND_Y - 108;
+    game.farmer.y = GROUND_Y - 100;
     game.farmer.state = 'corner';
     game.farmer.angry = true;
     game.turkey.runPhase = 2.6;
@@ -87,10 +94,12 @@ export function applyShot(game, name, seed) {
   game.lives = 2;
   game.best = 3420;
   game.time = 3.1;
-  game.turkey.x = 1140;
+  game.turkey.x = 1060;
   game.turkey.y = GROUND_Y - game.turkey.h;
   game.turkey.runPhase = 0.6;
-  game.farmer.x = 60;
-  game.farmer.y = GROUND_Y - 108;
+  // The farmer is beaten and bent double, left of the small panel.
+  game.farmer.x = 110;
+  game.farmer.y = GROUND_Y - 100;
+  game.farmer.tired = true;
   game.cameraX = 0;
 }

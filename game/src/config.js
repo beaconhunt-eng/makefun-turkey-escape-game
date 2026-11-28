@@ -1,14 +1,16 @@
-// Gobble Dash — shared tuning numbers and the autumn palette.
+// Run, Gobble, Run! — shared tuning numbers and the autumn palette.
 // One place holds every number that shapes how the game feels, so a
 // balance change never means hunting through the other files.
+export const GAME_TITLE = 'RUN, GOBBLE, RUN!';
+export const GAME_SUBTITLE = 'The Great Turkey Escape';
 export const VIEW_W = 1280;
 export const VIEW_H = 800;
 export const GROUND_Y = 648;
-export const GRAVITY = 2800;
-export const JUMP_VELOCITY = -980;
-export const BASE_RUN_SPEED = 265;
-export const FAST_RUN_SPEED = 350;
-export const SLOW_RUN_SPEED = 150;
+export const GRAVITY = 2600;
+export const JUMP_VELOCITY = -1150;
+export const BASE_RUN_SPEED = 290;
+export const FAST_RUN_SPEED = 375;
+export const SLOW_RUN_SPEED = 170;
 export const DASH_SPEED = 640;
 export const DASH_TIME = 0.38;
 export const DASH_COOLDOWN = 2.2;
@@ -16,6 +18,7 @@ export const ESCAPE_DISTANCE_M = 1500;
 export const METERS_PER_PIXEL = 1 / 46;
 export const START_LIVES = 3;
 export const CORN_SCORE = 50;
+export const GOLDEN_CORN_SCORE = 250;
 export const PIE_SCORE = 120;
 export const FEATHER_SCORE = 25;
 export const HIT_INVINCIBLE_TIME = 1.6;
@@ -81,6 +84,13 @@ export const PALETTE = {
   ovenGlow: '#ffb347',
   corn: '#f9d423',
   cornHusk: '#58a447',
+  goldGlow: '#ffe45c',
+  tileCream: '#f3e3c2',
+  tileGrout: '#cbb28a',
+  tileFloorA: '#c9a06c',
+  tileFloorB: '#b78d57',
+  jarGlass: 'rgba(255, 248, 220, 0.55)',
+  panMetal: '#7f8c8d',
   pie: '#d35400',
   cream: '#ffffff',
   hudPanel: 'rgba(43, 24, 8, 0.72)',

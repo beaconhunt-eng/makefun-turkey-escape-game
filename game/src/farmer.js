@@ -1,4 +1,4 @@
-// Gobble Dash — the farmer who hunts the turkey.
+// Run, Gobble, Run! — the farmer who hunts the turkey.
 // The farmer has three moods, and the player can read all of them:
 //   CHASE  — runs after the turkey, faster the further behind he is, and
 //            faster still in later stages, so dawdling is punished.
@@ -26,6 +26,8 @@ export class Farmer {
     this.stepPhase = 0;
     this.speed = 0;
     this.angry = false;
+    // Set by the end screen's pose: beaten, hands on knees.
+    this.tired = false;
   }
 
   reset(turkeyX, groundY) {
@@ -34,6 +36,7 @@ export class Farmer {
     this.state = FARMER_STATES.CHASE;
     this.searchTimer = 0;
     this.angry = false;
+    this.tired = false;
     this.speed = 0;
   }
 
